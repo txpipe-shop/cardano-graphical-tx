@@ -111,6 +111,7 @@ WORKDIR /app
 COPY --from=builder --chown=nodejs:nodejs /app/apps/web/.next/standalone ./
 COPY --from=builder --chown=nodejs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
 COPY --from=builder --chown=nodejs:nodejs /app/apps/web/public ./apps/web/public
+COPY --from=builder --chown=nodejs:nodejs /app/apps/web/server/overload-guard.cjs ./apps/web/server/overload-guard.cjs
 COPY --from=builder --chown=nodejs:nodejs /app/packages/napi-pallas/*.node ./packages/napi-pallas/
 
 USER nodejs
@@ -119,4 +120,4 @@ ENV NODE_ENV=production
 
 # As PID 1, a native abort() hangs the process instead of ending it.
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["node", "apps/web/server.js"]
+CMD ["node", "--require", "./apps/web/server/overload-guard.cjs", "apps/web/server.js"]

@@ -52,4 +52,17 @@ export default [
       ],
     },
   },
+  {
+    files: ["server/overload-guard.cjs"],
+    languageOptions: {
+      sourceType: "commonjs",
+      parserOptions: {
+        projectService: false,
+      },
+    },
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
+      "@typescript-eslint/no-misused-promises": "off",
+    },
+  },
 ];
