@@ -306,10 +306,12 @@ describe("transaction page browser interactions", () => {
 
   afterAll(async () => {
     cdp?.close();
-    if (chrome && chrome.exitCode === null) {
+    if (chrome && chrome.exitCode === null && chrome.signalCode === null) {
       await new Promise<void>((resolve) => {
         const timer = setTimeout(() => {
-          if (chrome.exitCode === null) chrome.kill("SIGKILL");
+          if (chrome.exitCode === null && chrome.signalCode === null) {
+            chrome.kill("SIGKILL");
+          }
         }, 5_000);
         chrome.once("exit", () => {
           clearTimeout(timer);
@@ -823,4 +825,14 @@ describe("transaction page browser interactions", () => {
     );
     expect(focusedPanel).toBe(true);
   }, 60_000);
+
+  it("finishes teardown after Chrome has already exited by signal", async () => {
+    const exited = new Promise<void>((resolve) => {
+      chrome.once("exit", () => resolve());
+    });
+    chrome.kill("SIGKILL");
+    await exited;
+    expect(chrome.exitCode).toBeNull();
+    expect(chrome.signalCode).toBe("SIGKILL");
+  }, 10_000);
 });
