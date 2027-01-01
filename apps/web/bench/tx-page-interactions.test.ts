@@ -35,6 +35,7 @@ const KEY_DEFS: Record<
   ArrowLeft: { code: "ArrowLeft", keyCode: 37 },
   Home: { code: "Home", keyCode: 36 },
   End: { code: "End", keyCode: 35 },
+  PageDown: { code: "PageDown", keyCode: 34 },
 };
 
 function findChromeBinary(): string {
@@ -480,6 +481,38 @@ describe("transaction page browser interactions", () => {
     );
     expect(afterTab).toBe(true);
   }, 60_000);
+
+  it.each(["scroll", "resize"])(
+    "returns token menu focus after %s dismissal",
+    async (dismissal) => {
+      await cdp.setViewport(1280, 800);
+      await cdp.navigate(
+        `${server.baseUrl}/explorer/mainnet/txs/${heavyFixture.hash}`,
+        'button[aria-label="Copy options"]',
+      );
+      await cdp.evaluate(`
+      window.__dismissTrigger = [...document.querySelectorAll('button[aria-label="Copy options"]')]
+        .find((button) => button.checkVisibility());
+      window.__dismissTrigger.focus();
+    `);
+      await cdp.pressKey("Enter");
+      await cdp.waitFor(
+        "document.activeElement?.getAttribute('role') === 'menuitem'",
+      );
+      if (dismissal === "scroll") {
+        await cdp.pressKey("PageDown");
+      } else {
+        await cdp.setViewport(1280, 700);
+      }
+      await cdp.waitFor("!document.querySelector('[role=\"menu\"]')");
+      expect(
+        await cdp.evaluate(
+          "document.activeElement === window.__dismissTrigger",
+        ),
+      ).toBe(true);
+    },
+    30_000,
+  );
 
   it("Q2: token copy menu stays within viewport bounds on desktop and mobile edges and copies all three actions", async () => {
     const scenarios = [

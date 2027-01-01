@@ -156,10 +156,11 @@ function TokenCopyMenu({
       ) {
         return;
       }
-      onClose(false);
+      onClose(menuRef.current?.contains(document.activeElement) ?? false);
     };
 
-    const handleResize = () => onClose(false);
+    const handleResize = () =>
+      onClose(menuRef.current?.contains(document.activeElement) ?? false);
 
     document.addEventListener("mousedown", handleMouseDown);
     document.addEventListener("focusin", handleFocusIn);
