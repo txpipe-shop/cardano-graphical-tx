@@ -1,8 +1,10 @@
 "use client";
 
-import { Button } from "@heroui/react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+
+const themeButtonClass =
+  "inline-flex items-center justify-center box-border select-none whitespace-nowrap font-normal subpixel-antialiased min-w-10 w-10 h-10 rounded-medium transition bg-default/40 text-default-700 p-2 font-mono text-base shadow-md md:p-5 md:text-lg disabled:opacity-50 hover:opacity-hover active:scale-[0.97]";
 
 export const ThemeButton = () => {
   const { theme, resolvedTheme, setTheme } = useTheme();
@@ -13,18 +15,11 @@ export const ThemeButton = () => {
     setMounted(true);
   }, []);
 
-  // This solution avoid 2 hydration errors
-  // TODO: find a better solution
   if (!mounted) {
     return (
-      <Button
-        variant="flat"
-        className="p-2 font-mono text-base shadow-md md:p-5 md:text-lg"
-        isIconOnly
-        isDisabled
-      >
+      <button type="button" className={themeButtonClass} disabled>
         ◯
-      </Button>
+      </button>
     );
   }
 
@@ -36,13 +31,8 @@ export const ThemeButton = () => {
   };
 
   return (
-    <Button
-      variant="flat"
-      className="p-2 font-mono text-base shadow-md md:p-5 md:text-lg"
-      isIconOnly
-      onPress={toggleTheme}
-    >
+    <button type="button" className={themeButtonClass} onClick={toggleTheme}>
       {isDark ? "☀️" : "🌙"}
-    </Button>
+    </button>
   );
 };

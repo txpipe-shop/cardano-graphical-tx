@@ -1,9 +1,7 @@
 "use client";
 
-import { Chip, Tooltip } from "@heroui/react";
 import type { cardano, Unit, Value } from "@laceanatomy/types";
 import { isValidChain, type Network } from "@laceanatomy/types/cardano";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { EmptyState } from "~/app/_components/EmptyState";
 import ColoredAddress from "~/app/_components/ExplorerSection/ColoredAddress";
@@ -50,21 +48,54 @@ function OverviewStats({ tx }: { tx: cardano.Tx }) {
   );
 }
 
-function UtxoRefPill({ hash, index }: { hash: string; index: bigint }) {
-  const params = useParams();
-  const chain = resolveChain(params);
+function CoinChip({ coin }: { coin?: bigint }) {
+  return (
+    <span className="relative max-w-fit min-w-min inline-flex items-center justify-between box-border whitespace-nowrap px-1 h-6 text-tiny rounded-full bg-explorer-row text-p-secondary">
+      <span className="flex-1 text-inherit font-normal px-1">
+        {coin ? coin.toString() : "-"}
+      </span>
+    </span>
+  );
+}
+
+function DotChip({
+  color,
+  label,
+}: {
+  color: "success" | "danger";
+  label: string;
+}) {
+  return (
+    <span className="relative max-w-fit min-w-min inline-flex items-center justify-between box-border whitespace-nowrap border-medium border-default text-foreground bg-transparent px-1 h-6 text-tiny rounded-full">
+      <span
+        className={`w-2 h-2 ml-1 rounded-full ${color === "success" ? "bg-success" : "bg-danger"}`}
+      />
+      <span className="flex-1 text-inherit font-normal px-1">{label}</span>
+    </span>
+  );
+}
+
+function UtxoRefPill({
+  hash,
+  index,
+  chain,
+}: {
+  hash: string;
+  index: bigint;
+  chain: Network;
+}) {
   const fullRef = `${hash}#${index.toString()}`;
 
   return (
-    <Tooltip content={fullRef} placement="top" delay={150}>
-      <Link
-        href={ROUTES.EXPLORER_TX(chain, hash)}
-        className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-xs font-mono text-p-primary shadow-sm transition-colors hover:bg-surface whitespace-nowrap"
-      >
-        <ExternalLinkIcon />
-        {hash.slice(0, 8)}…#{index.toString()}
-      </Link>
-    </Tooltip>
+    <a
+      href={ROUTES.EXPLORER_TX(chain, hash)}
+      data-tooltip={fullRef}
+      data-tooltip-delay="150"
+      className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-xs font-mono text-p-primary shadow-sm transition-colors hover:bg-surface whitespace-nowrap"
+    >
+      <ExternalLinkIcon />
+      {hash.slice(0, 8)}…#{index.toString()}
+    </a>
   );
 }
 
@@ -94,15 +125,17 @@ export function UtxoList({
   mint,
   showAddress = true,
   linkTxHash,
+  chain: chainProp,
 }: {
   title?: string;
   list: cardano.UTxO[];
   mint?: Value;
   showAddress?: boolean;
   linkTxHash?: string;
+  chain?: Network;
 }) {
   const params = useParams();
-  const chain = (params?.chain as Network) ?? "mainnet";
+  const chain = resolveChain(params, chainProp);
   if (list.length === 0) return null;
   return (
     <InfoCard
@@ -123,6 +156,7 @@ export function UtxoList({
                   <UtxoRefPill
                     hash={utxo.outRef.hash}
                     index={utxo.outRef.index}
+                    chain={chain}
                   />
                   <CopyButton
                     text={`${utxo.outRef.hash}#${utxo.outRef.index}`}
@@ -138,18 +172,12 @@ export function UtxoList({
               )}
               <div>
                 <p className="text-xs font-bold text-p-secondary">Coin</p>
-                <Chip
-                  size="sm"
-                  variant="flat"
-                  className="bg-explorer-row text-p-secondary"
-                >
-                  {utxo.coin ? utxo.coin.toString() : "-"}
-                </Chip>
+                <CoinChip coin={utxo.coin} />
               </div>
               <div className="flex items-center gap-2">
                 <p className="text-xs font-bold text-p-secondary">Has Datum</p>
                 {utxo.datum ? (
-                  <Link
+                  <a
                     href={`${ROUTES.EXPLORER_TX(chain, linkTxHash ?? utxo.outRef.hash)}?tab=Datum&txOutRef=${encodeURIComponent(`${utxo.outRef.hash}#${utxo.outRef.index.toString()}`)}`}
                     className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-p-secondary shadow-sm transition-colors hover:bg-explorer-row"
                   >
@@ -157,23 +185,17 @@ export function UtxoList({
                       <ExternalLinkIcon />
                     </span>
                     View
-                  </Link>
+                  </a>
                 ) : (
-                  <Chip size="sm" variant="dot" color="danger">
-                    No
-                  </Chip>
+                  <DotChip color="danger" label="No" />
                 )}
               </div>
               <div className="flex items-center gap-2">
                 <p className="text-xs font-bold text-p-secondary">Has Script</p>
                 {utxo.referenceScript ? (
-                  <Chip size="sm" variant="dot" color="success">
-                    Yes
-                  </Chip>
+                  <DotChip color="success" label="Yes" />
                 ) : (
-                  <Chip size="sm" variant="dot" color="danger">
-                    No
-                  </Chip>
+                  <DotChip color="danger" label="No" />
                 )}
               </div>
               <div>
@@ -218,6 +240,7 @@ export function UtxoList({
                     <UtxoRefPill
                       hash={utxo.outRef.hash}
                       index={utxo.outRef.index}
+                      chain={chain}
                     />
                     <CopyButton
                       text={`${utxo.outRef.hash}#${utxo.outRef.index}`}
@@ -233,17 +256,11 @@ export function UtxoList({
                   </td>
                 )}
                 <td className="px-4 py-3 font-mono align-top bg-surface">
-                  <Chip
-                    size="sm"
-                    variant="flat"
-                    className="bg-explorer-row text-p-secondary"
-                  >
-                    {utxo.coin ? utxo.coin.toString() : "-"}
-                  </Chip>
+                  <CoinChip coin={utxo.coin} />
                 </td>
                 <td className="px-4 py-3 align-top bg-surface">
                   {utxo.datum ? (
-                    <Link
+                    <a
                       href={`${ROUTES.EXPLORER_TX(chain, linkTxHash ?? utxo.outRef.hash)}?tab=Datum&txOutRef=${encodeURIComponent(`${utxo.outRef.hash}#${utxo.outRef.index.toString()}`)}`}
                       className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-p-secondary shadow-sm transition-colors hover:bg-explorer-row"
                     >
@@ -251,22 +268,16 @@ export function UtxoList({
                         <ExternalLinkIcon />
                       </span>
                       View
-                    </Link>
+                    </a>
                   ) : (
-                    <Chip size="sm" variant="dot" color="danger">
-                      No
-                    </Chip>
+                    <DotChip color="danger" label="No" />
                   )}
                 </td>
                 <td className="px-4 py-3 align-top bg-surface">
                   {utxo.referenceScript ? (
-                    <Chip size="sm" variant="dot" color="success">
-                      Yes
-                    </Chip>
+                    <DotChip color="success" label="Yes" />
                   ) : (
-                    <Chip size="sm" variant="dot" color="danger">
-                      No
-                    </Chip>
+                    <DotChip color="danger" label="No" />
                   )}
                 </td>
 
@@ -333,10 +344,11 @@ function MintList({
 
 interface TxOverviewProps {
   tx: cardano.Tx;
+  chain?: Network;
 }
-export default function TxOverview({ tx }: TxOverviewProps) {
+export default function TxOverview({ tx, chain: chainProp }: TxOverviewProps) {
   const params = useParams();
-  const chain = resolveChain(params);
+  const chain = resolveChain(params, chainProp);
   return (
     <div className="space-y-6">
       <OverviewStats tx={tx} />
@@ -345,12 +357,14 @@ export default function TxOverview({ tx }: TxOverviewProps) {
         list={tx.inputs}
         mint={tx.mint}
         linkTxHash={tx.hash}
+        chain={chain}
       />
       <UtxoList
         title="Outputs"
         list={tx.outputs}
         mint={tx.mint}
         linkTxHash={tx.hash}
+        chain={chain}
       />
       {tx.referenceInputs && tx.referenceInputs.length > 0 ? (
         <UtxoList
@@ -358,6 +372,7 @@ export default function TxOverview({ tx }: TxOverviewProps) {
           list={tx.referenceInputs}
           mint={tx.mint}
           linkTxHash={tx.hash}
+          chain={chain}
         />
       ) : (
         <EmptyState message="No reference inputs in this transaction." />

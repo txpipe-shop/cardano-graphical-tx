@@ -18,7 +18,7 @@ import {
 import { logError } from "~/app/explorer/_utils/log";
 import { isExplorerNotFound } from "../../../_utils/not-found";
 import DevnetTxTabs from "./DevnetTxTabs";
-import { getTx, loadPageData } from "./_utils";
+import { getCbor, getTx, loadGraphicalTx } from "./_utils";
 
 interface Props {
   params: Promise<{ chain: Network; hash: string }>;
@@ -106,7 +106,17 @@ export default async function TxPage({ params, searchParams }: Props) {
   }
 
   try {
-    const { cardanoTx, cbor, tx } = await loadPageData(chain, hash);
+    let cardanoTx: Awaited<ReturnType<typeof getTx>> | undefined;
+    let cbor: string | undefined;
+    let tx: Awaited<ReturnType<typeof loadGraphicalTx>> | undefined;
+
+    if (tab === "CBOR") {
+      cbor = await getCbor(chain, hash);
+    } else if (tab === "Diagram" || tab === "Dissect") {
+      tx = await loadGraphicalTx(chain, hash);
+    } else {
+      cardanoTx = await getTx(chain, hash);
+    }
     /* eslint-disable react-hooks/error-boundaries */
     return (
       <div className="flex min-h-screen flex-col bg-background">
@@ -122,6 +132,7 @@ export default async function TxPage({ params, searchParams }: Props) {
           </div>
           <div className="flex min-h-0 flex-1">
             <TxTabs
+              txHash={hash}
               cardanoTx={cardanoTx}
               cbor={cbor}
               tx={tx}
