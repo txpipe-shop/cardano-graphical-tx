@@ -1,4 +1,3 @@
-import { Card, CardBody, CardHeader } from "@heroui/react";
 import type { PropsWithChildren } from "react";
 
 export interface InfoCardProps {
@@ -22,15 +21,19 @@ export function InfoCard({
   const bgClass = bg === "surface" ? "bg-surface" : "bg-background";
 
   return (
-    <Card
-      className={`${borderClass} border-border ${shadowClass} ${bgClass} ${className}`}
+    <div
+      className={`flex flex-col relative overflow-hidden h-auto text-foreground box-border rounded-large ${borderClass} border-border ${shadowClass} ${bgClass} ${className}`}
     >
       {header && (
-        <CardHeader className="pb-2 font-semibold text-p-primary">
+        <div className="flex p-3 z-10 w-full justify-start items-center shrink-0 subpixel-antialiased rounded-t-large pb-2 font-semibold text-p-primary">
           {header}
-        </CardHeader>
+        </div>
       )}
-      <CardBody className={header ? "pt-0" : ""}>{children}</CardBody>
-    </Card>
+      <div
+        className={`relative flex w-full p-3 flex-auto flex-col h-auto break-words text-left overflow-y-auto subpixel-antialiased ${header ? "pt-0" : ""}`}
+      >
+        {children}
+      </div>
+    </div>
   );
 }

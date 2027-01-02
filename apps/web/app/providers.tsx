@@ -1,6 +1,7 @@
 "use client";
 
 import { HeroUIProvider } from "@heroui/react";
+import TooltipHost from "./_components/ExplorerSection/TooltipHost";
 import { ConfigsProvider, GraphicalProvider, UIProvider } from "./_contexts";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -8,7 +9,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ConfigsProvider>
       <GraphicalProvider>
         <UIProvider>
-          <HeroUIProvider>{children}</HeroUIProvider>
+          <HeroUIProvider>
+            {children}
+            <TooltipHost />
+          </HeroUIProvider>
         </UIProvider>
       </GraphicalProvider>
     </ConfigsProvider>

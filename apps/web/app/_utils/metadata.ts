@@ -25,19 +25,25 @@ export function formatChain(chain: string): string {
   return chain.charAt(0).toUpperCase() + chain.slice(1);
 }
 
+const ADA_FMT_LARGE = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 2,
+});
+const ADA_FMT_SMALL = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 6,
+});
+const INT_FMT = new Intl.NumberFormat("en-US");
+
 export function formatAdaCompact(
   lovelace: bigint | number | undefined,
 ): string {
   if (lovelace === undefined) return "Unknown";
   const ada = Number(lovelace) / 1_000_000;
-  return `${ada.toLocaleString("en-US", {
-    maximumFractionDigits: ada >= 1 ? 2 : 6,
-  })} ₳`;
+  return `${(ada >= 1 ? ADA_FMT_LARGE : ADA_FMT_SMALL).format(ada)} ₳`;
 }
 
 export function formatInteger(value: bigint | number | undefined): string {
   if (value === undefined) return "Unknown";
-  return Number(value).toLocaleString("en-US");
+  return INT_FMT.format(Number(value));
 }
 
 export function createPageMetadata({

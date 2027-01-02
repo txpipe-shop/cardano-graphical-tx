@@ -1,9 +1,14 @@
 "use client";
 
-import { type Address, isBech32 } from "@laceanatomy/types";
+import {
+  type Address,
+  cardano,
+  HexString,
+  hexToBech32,
+  isBech32,
+} from "@laceanatomy/types";
 import { type Network } from "@laceanatomy/types/cardano";
-import Link from "next/link";
-import { ROUTES, normalizeAddress } from "~/app/_utils";
+import { ROUTES } from "~/app/_utils";
 import CopyButton from "./CopyButton";
 
 export interface ColoredAddressProps {
@@ -12,17 +17,34 @@ export interface ColoredAddressProps {
   full?: boolean;
 }
 
+const addressCache = new Map<string, { normalized: string; isBech: boolean }>();
+
+function resolveDisplayAddress(address: Address | undefined) {
+  if (!address) {
+    return { normalized: "No address found", isBech: false };
+  }
+  const cached = addressCache.get(address);
+  if (cached) return cached;
+
+  const prefix = cardano.addressToBech32Prefix(address);
+  const normalized = prefix ? hexToBech32(HexString(address), prefix) : address;
+  const isBech = prefix ? true : isBech32(normalized);
+  const entry = { normalized, isBech };
+  if (addressCache.size >= 512) addressCache.clear();
+  addressCache.set(address, entry);
+  return entry;
+}
+
 export default function ColoredAddress({
   address,
   chain,
   full = false,
 }: ColoredAddressProps) {
-  const normalizedAddress = normalizeAddress(address);
+  const { normalized: normalizedAddress, isBech } =
+    resolveDisplayAddress(address);
   const addressLink = chain
     ? ROUTES.EXPLORER_ADDRESS(chain, normalizedAddress)
     : null;
-
-  const isBech = isBech32(normalizedAddress);
 
   let prefix: string;
   let suffix: string;
@@ -48,7 +70,7 @@ export default function ColoredAddress({
   return (
     <div className="flex items-center">
       {addressLink ? (
-        <Link
+        <a
           href={addressLink}
           className="group inline-flex items-center font-mono text-xs text-p-secondary hover:underline"
           title={normalizedAddress}
@@ -59,7 +81,7 @@ export default function ColoredAddress({
               {suffix}
             </span>
           )}
-        </Link>
+        </a>
       ) : (
         <>
           <span className="font-mono text-xs text-p-secondary">{prefix}</span>

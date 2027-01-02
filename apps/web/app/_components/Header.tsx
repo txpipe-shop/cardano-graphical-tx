@@ -1,12 +1,14 @@
 "use client";
 
-import { Button, Link as NextLink } from "@heroui/react";
 import Image from "next/image";
 import Link from "next/link";
 import { ROUTES } from "~/app/_utils";
 import TxPipeIcon from "~/public/txpipe_shop.png";
 import { ExplorerButton } from "./ExplorerButton";
 import { ThemeButton } from "./Theme";
+
+const navButtonClass =
+  "inline-flex items-center justify-center box-border select-none whitespace-nowrap font-normal subpixel-antialiased cursor-pointer min-w-20 h-10 gap-2 rounded-medium transition bg-default/40 text-default-700 hover:opacity-hover active:scale-[0.97] px-2 py-2 font-mono text-sm shadow-md md:p-5 md:text-lg";
 
 export const Header = () => {
   return (
@@ -30,30 +32,15 @@ export const Header = () => {
           <Link href={ROUTES.HOME}>Lace Anatomy</Link>
         </h1>
         <div className="flex flex-wrap items-center justify-end gap-2 md:gap-4">
-          <Button
-            variant="flat"
-            className="px-2 py-2 font-mono text-sm shadow-md md:p-5 md:text-lg"
-            as={NextLink}
-            href={ROUTES.TX}
-          >
+          <Link className={navButtonClass} href={ROUTES.TX}>
             Transaction
-          </Button>
-          <Button
-            variant="flat"
-            className="px-2 py-2 font-mono text-sm shadow-md md:p-5 md:text-lg"
-            as={NextLink}
-            href={ROUTES.ADDRESS}
-          >
+          </Link>
+          <Link className={navButtonClass} href={ROUTES.ADDRESS}>
             Address
-          </Button>
-          <Button
-            variant="flat"
-            className="px-2 py-2 font-mono text-sm shadow-md md:p-5 md:text-lg"
-            as={NextLink}
-            href={ROUTES.CBOR}
-          >
+          </Link>
+          <Link className={navButtonClass} href={ROUTES.CBOR}>
             Cbor
-          </Button>
+          </Link>
           <ExplorerButton />
           <ThemeButton />
         </div>

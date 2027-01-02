@@ -12,6 +12,7 @@ export default [
       ".next/",
       ".storybook/",
       "storybook-static/",
+      "bench/*.mjs",
     ],
   },
   ...coreWebVitals,

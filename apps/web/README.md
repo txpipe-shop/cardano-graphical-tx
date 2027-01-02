@@ -96,3 +96,26 @@ Inside the `napi-pallas` folder, run the following command:
 ```bash
 yarn run test
 ```
+
+## Transaction page benchmark
+
+The benchmark starts the production standalone build against local stub Blockfrost HTTP and UTxORPC gRPC servers using deterministic fixtures (no API keys or live calls).
+
+```bash
+# From the repository root
+SKIP_VALIDATION=1 pnpm build
+node apps/web/bench/tx-page.mjs
+```
+
+Options:
+
+- `--rounds <N>` — measurement rounds across all fixtures (default `10`).
+- `--warmup <N>` — warmup rounds before timing (default `3`).
+- `--cpu-prof <dir>` — write a V8 `.cpuprofile` for the server process.
+- `--json` — print machine-readable JSON output.
+
+To run the HTML comparison test against the recorded baseline in `apps/web/bench/tx-page-baseline.json` (requires a completed build):
+
+```bash
+pnpm --filter cardano-graphical-tx test
+```

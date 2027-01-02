@@ -18,14 +18,18 @@ export const getTx = cache((chain: Network, hash: string) =>
   getDolosProvider(chain).getTx({ hash: Hash(hash) }),
 );
 
-export const loadPageData = cache((chain: Network, hash: string) => {
-  const provider = getDolosProvider(chain);
-  return loadTxPageData(
+export const getCbor = cache((chain: Network, hash: string) =>
+  getDolosProvider(chain).getCBOR({ hash: Hash(hash) }),
+);
+
+export const loadGraphicalTx = cache(async (chain: Network, hash: string) => {
+  const { tx } = await loadTxPageData(
     {
       getTx: () => getTx(chain, hash),
-      getCBOR: (query) => provider.getCBOR(query),
+      getCBOR: () => getCbor(chain, hash),
     },
     Hash(hash),
     parseCbor,
   );
+  return tx;
 });
